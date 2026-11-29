@@ -1,0 +1,32 @@
+# Copied to the Scubook repository as .github/workflows/marine.yml, with fetch_sea.py as .github/marine/fetch_sea.py.
+# Every 3 hours: Copernicus Marine sea forecasts for the places dive centers need (Dive sites tab).
+# Secrets (Settings > Secrets and variables > Actions): COPERNICUSMARINE_SERVICE_USERNAME,
+# COPERNICUSMARINE_SERVICE_PASSWORD, MARINE_INGEST_KEY (the same value as the Supabase function secret).
+name: Sea forecasts
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sea-forecasts
+  cancel-in-progress: false
+jobs:
+  sea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/marine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet copernicusmarine==2.5.2 timezonefinder==9.0.0
+      - run: python .github/marine/fetch_sea.py
+        env:
+          INGEST_URL: https://thslialgczmcspirxray.supabase.co/functions/v1/marine-ingest
+          MARINE_INGEST_KEY: ${{ secrets.MARINE_INGEST_KEY }}
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
