@@ -4388,11 +4388,13 @@ function dsAllSites(){
 async function dsLoad(force){
   const L=dsSites().filter(x=>x.lat!=null);if(!L.length)return;
   const cells=[...new Set(L.map(x=>dsCellKey(x.lat,x.lon)))],key=cells.join('|');
-  if(DS.loading||(!force&&DS.key===key&&Date.now()-DS.at<30*60e3))return;
+  const pend=Object.values(DS.data).some(d=>d&&d.pending);
+  if(DS.loading||(!force&&DS.key===key&&Date.now()-DS.at<(pend?5:30)*60e3))return;
   DS.loading=true;DS.err=false;
   try{const r=await window.__fn('conditions',{points:cells.map(k=>{const p=k.split(',');return{lat:+p[0],lon:+p[1]}})});
     if(!r||!r.ok||!r.j||!Array.isArray(r.j.points))throw new Error('conditions '+(r&&r.status));
-    const D={};r.j.points.forEach(p=>{if(p&&p.key)D[p.key]=p});DS.data=D;DS.key=key;DS.at=Date.now()}
+    const D={};r.j.points.forEach(p=>{if(p&&p.key)D[p.key]=p});DS.data=D;DS.key=key;DS.at=Date.now();
+    if(r.j.points.some(p=>p&&p.pending)){clearTimeout(DS.pt);DS.pt=setTimeout(()=>{if(ST.view==='sites')dsLoad()},5*60e3+1e3)}}
   catch(e){DS.err=true}
   DS.loading=false;if(ST.view==='sites')V.sites.fill();
 }
@@ -4511,7 +4513,7 @@ V.sites={
   },
   fill(){
     const g=dsGeo(),L=dsSites();
-    const anyD=L.map(x=>x.lat!=null&&DS.data[dsCellKey(x.lat,x.lon)]).find(Boolean),days=anyD?dsDays(anyD):[];
+    const anyD=L.map(x=>x.lat!=null&&DS.data[dsCellKey(x.lat,x.lon)]).find(d=>d&&d.time),days=anyD?dsDays(anyD):[];
     if(DS.day>=Math.max(1,days.length))DS.day=0;
     DS.autoNext=false;if(!DS.dayPicked&&DS.day<=1&&days.length>1&&!L.some(x=>dsEval(x,0))&&L.some(x=>dsEval(x,1))){DS.day=1;DS.autoNext=true}
     $('#dsDays').innerHTML=(days.length?days:[{k:''},{k:''},{k:''}].slice(0,1)).map((d,ix)=>'<button type="button" role="tab" class="ds-day" data-act="dsDay" data-i="'+ix+'" aria-selected="'+(ix===DS.day)+'">'+esc(d.k?dsDayLabel(d.k,ix):'Today')+'</button>').join('');
