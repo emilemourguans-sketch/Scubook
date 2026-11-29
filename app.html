@@ -4492,7 +4492,7 @@ async function dsMapDraw(){
 async function dsSaveGeo(lat,lon){
   const geo={lat:Math.round(lat*1e5)/1e5,lon:Math.round(lon*1e5)/1e5};
   const ok=await W(()=>S.config?db.doc('config/main').update({geo}):db.doc('config/main').set({geo}),'Dive center location saved');
-  if(ok){DS.moveGeo=false;DS.key='';DS.nearKey='';DS.auto=true;if(S.config)S.config.geo=geo;V.sites.fill()}
+  if(ok){DS.moveGeo=false;DS.key='';DS.nearKey='';DS.near=null;DS.nearTry=0;DS.auto=true;if(S.config)S.config.geo=geo;V.sites.fill()}
 }
 V.sites={
   shell(m){
@@ -4535,8 +4535,10 @@ V.sites={
 };
 const dsNorm=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(wreck|the|dive site)\b/g,' ').replace(/\s+/g,' ').trim();
 async function dsNearLoad(){const g=dsGeo();if(!g||DS.nearBusy)return;const k=g.lat.toFixed(2)+','+g.lon.toFixed(2);if(DS.nearKey===k)return;DS.nearBusy=true;
-  try{const r=await window.__fn('divesites-near',{lat:g.lat,lon:g.lon});if(r&&r.ok&&r.j&&Array.isArray(r.j.sites)){DS.near=r.j.sites;DS.nearKey=k}}catch(e){}
-  DS.nearBusy=false;if(DS.auto&&DS.near){DS.auto=false;await dsAutoImport()}if(ST.view==='sites')dsNearShow()}
+  let got=false;try{const r=await window.__fn('divesites-near',{lat:g.lat,lon:g.lon});if(r&&r.ok&&r.j&&Array.isArray(r.j.sites)&&!r.j.error){DS.near=r.j.sites;DS.nearKey=k;DS.nearTry=0;got=true}}catch(e){}
+  DS.nearBusy=false;
+  if(!got){DS.nearTry=(DS.nearTry||0)+1;if(DS.nearTry<=4)setTimeout(()=>{const h=dsGeo();if(h&&h.lat.toFixed(2)+','+h.lon.toFixed(2)===k)dsNearLoad()},20000);return}
+  if(DS.auto&&DS.near){DS.auto=false;await dsAutoImport()}if(ST.view==='sites')dsNearShow()}
 async function dsAutoImport(){const mine=dsSites(),byN={},info=dsCfg().info,list=[];mine.forEach(x=>byN[dsNorm(x.name)]=x);
   (DS.near||[]).forEach(o=>{const m=byN[dsNorm(o.name)];if(m){if(!(info[m.name]||{}).lat)list.push([m.name,o])}else if(!o.snorkel){list.push([o.name,o]);byN[dsNorm(o.name)]={name:o.name}}});
   if(list.length)await dsNearSave(list.slice(0,80),false)}
