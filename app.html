@@ -188,6 +188,12 @@
 .ds-hsel{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.92rem}
 .ds-hsel b{font-size:1rem}
 .ds-th{all:unset;cursor:pointer;padding:2px 6px;border-radius:6px}.ds-th:hover{background:var(--soft)}.ds-th.on{background:var(--accent);color:var(--on-accent,#0A2540)}.ds-th:focus-visible{outline:2px solid var(--accent)}
+/* no sideways scrolling anywhere in the CRM (Safari counts overflowing SVG text and wide children) */
+html,body{overflow-x:clip;max-width:100%}
+#app{overflow-x:hidden}
+.ds-tide,.ds-tide-in{overflow:hidden;max-width:100%}
+.ds-top,.ds-mapc,.ds-list,.ds-site,.ds-search,.ds-res,.ds-near,.ds-hsel,.ds-ah,.ds-facts,.ds-hwrap{max-width:100%;min-width:0}
+.ds-ah>div{min-width:0}.ds-ah h2{overflow-wrap:anywhere}
 </style><script>
 /* ---------- languages (translation layer over the page; data is never touched) ---------- */
 (function(){
@@ -4736,7 +4742,7 @@ V.sites={
     const ev=x=>x.lat==null?null:x._x?(x._d&&x._d.time?dsEval(x,DS.day,x._d):null):dsEval(x,DS.day);
     const ord=x=>{const e=ev(x);return x.lat==null?-2:e?e.score:-1};
     const unp=PL?[]:L.filter(x=>x.lat==null);
-    list.innerHTML=LL.length?LL.filter(x=>x.lat!=null).sort((a,b)=>ord(b)-ord(a)).map(x=>{const e=ev(x),ed=canWrite&&!x._x?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Edit</button>':'';
+    list.innerHTML=LL.length?LL.filter(x=>x.lat!=null).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>{/* fixed order, A to Z: picking an hour or a day never moves a card */const e=ev(x),ed=canWrite&&!x._x?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Edit</button>':'';
       if(x.lat==null)return '<article class="card ds-site off"><div class="ds-h"><div><h3>'+esc(x.name)+'</h3><p class="sub">No position yet</p></div>'+(canWrite?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Add its position</button>':'')+'</div></article>';
       if(!e)return '<article class="card ds-site"><div class="ds-h"><div><h3>'+esc(x.name)+'</h3><p class="sub">'+(DS.err&&!x._x?'Conditions are not available right now. Try again in a moment.':(x._x?(x._d||{}):(DS.data[dsCellKey(x.lat,x.lon)]||{})).pending?'Sea forecast on its way. It is updated every 3 hours.':(x._x?(x._d||{}):(DS.data[dsCellKey(x.lat,x.lon)]||{})).time?'No diving hours left today.':'Loading conditions…')+'</p></div>'+ed+'</div></article>';
       return '<article class="card ds-site" data-n="'+esc(x.name)+'"><div class="ds-h"><div><h3>'+esc(x.name)+'</h3>'+dsMeta(x)+'<p class="sub"><span>At</span> '+dsHH(e.sel)+' · <span>Best time</span> '+dsHH(e.bestFrom)+'–'+dsHH(e.bestTo)+'</p></div><span class="ds-score '+dsCls(e.score)+'">'+e.score+'%</span></div>'+
