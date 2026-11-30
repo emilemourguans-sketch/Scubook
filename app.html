@@ -4492,8 +4492,12 @@ function dsAreaSites(){if(!DS.psites)return '<h3 class="ds-h3">Dive sites in thi
 function dsTarget(){if(DS.place)return Object.assign({mine:false},DS.place);const g=dsGeo();return g?{name:(S.config&&S.config.brand&&S.config.brand.name)||'Your dive center',lat:g.lat,lon:g.lon,label:'Dive center location',mine:true}:null}
 async function dsPlaceLoad(){if(DS.place)dsPlaceSites();const p=dsTarget();if(!p||DS.pbusy)return;const k=dsCellKey(p.lat,p.lon);
   if(DS.pdata&&DS.pdata.key===k&&Date.now()-DS.pat<(DS.pdata.pending||DS.pdata.err?5:30)*60e3)return;
+  if(!DS.pdata||DS.pdata.key!==k)DS.ptry=0;
   DS.pbusy=true;let d=null;try{const r=await window.__fn('conditions',{points:[{lat:p.lat,lon:p.lon}]});d=r&&r.ok&&r.j&&Array.isArray(r.j.points)&&r.j.points[0]}catch(e){}
-  DS.pdata=d||{key:k,err:true};DS.pat=Date.now();DS.pbusy=false;if(ST.view==='sites')V.sites.fill()}
+  DS.pdata=d||{key:k,err:true};DS.pat=Date.now();DS.pbusy=false;
+  // not ready yet: ask again on its own (every 20 s, 6 times) instead of waiting for a click
+  if(DS.pdata.pending||DS.pdata.err){DS.ptry=(DS.ptry||0)+1;if(DS.ptry<=6){clearTimeout(DS.ptt);DS.ptt=setTimeout(()=>{DS.pat=0;if(ST.view==='sites')dsPlaceLoad()},20000)}}else DS.ptry=0;
+  if(ST.view==='sites')V.sites.fill()}
 function dsLocalNow(tz){try{const f=new Intl.DateTimeFormat('en-CA',{timeZone:tz||'UTC',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}),q={};f.formatToParts(new Date()).forEach(x=>q[x.type]=x.value);return q.year+'-'+q.month+'-'+q.day+'T'+(q.hour==='24'?'00':q.hour)+':00'}catch(e){return ''}}
 function dsArrow(deg){return deg==null?'':'<svg class="ds-arr" viewBox="0 0 12 12" aria-hidden="true" style="transform:rotate('+Math.round(deg+180)+'deg)"><path d="M6 1v10M6 1L2.5 4.5M6 1l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function dsTideSvg(d,W,H){const sea=d.sea||[],n=sea.length,ok=sea.map((v,i)=>v!=null?i:-1).filter(i=>i>=0);if(ok.length<6)return '';
@@ -4604,7 +4608,7 @@ function dsMeta(x){const a=[];x.types.forEach(t=>{const k=DS_TYPES.find(y=>y[0]=
   if(x.dmin!=null||x.dmax!=null)a.push('<span class="nw">'+(x.dmin!=null&&x.dmax!=null?x.dmin+'–'+x.dmax+' m':(x.dmax!=null?x.dmax:x.dmin)+' m')+'</span>');
   if(x.level){const l=DS_LEVELS.find(y=>y[0]===x.level);if(l)a.push('<span>'+l[1]+'</span>')}
   return a.length?'<p class="ds-meta">'+a.join('<i>·</i>')+'</p>':''}
-function dsShow(n){const c=[...document.querySelectorAll(DS.place?'.ds-arow':'.ds-site')].find(e=>e.dataset.n===n);if(!c)return;c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('ds-hl');setTimeout(()=>{c.classList.toggle('ds-hl',false)},1600)}
+function dsShow(n){const c=[...document.querySelectorAll('.ds-site')].find(e=>e.dataset.n===n);if(!c)return;c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('ds-hl');setTimeout(()=>{c.classList.toggle('ds-hl',false)},1600)}
 const dsCls=s=>s>=75?'g':s>=50?'w':'b';
 const dsHH=h=>String(h).padStart(2,'0')+':00';
 function dsRow(lbl,score,txt){return '<div class="ds-ar"><span class="ds-al">'+lbl+'</span><span class="ds-ab" aria-hidden="true"><i class="'+dsCls(score)+'" style="width:'+Math.max(4,score)+'%"></i></span><span class="ds-as">'+score+'</span><span class="ds-at">'+txt+'</span></div>'}
@@ -4711,17 +4715,20 @@ V.sites={
       else top.innerHTML='<p class="ds-msg">Loading conditions…</p>';
     }
     const list=$('#dsList');
-    const ord=x=>{const e=x.lat==null?null:dsEval(x,DS.day);return x.lat==null?-2:e?e.score:-1};
-    const unp=L.filter(x=>x.lat==null);
-    list.innerHTML=L.length?L.filter(x=>x.lat!=null).sort((a,b)=>ord(b)-ord(a)).map(x=>{const e=dsEval(x,DS.day),ed=canWrite?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Edit</button>':'';
+    // a searched place lists its own dive sites (with their forecasts) instead of the dive center's
+    const PL=DS.place?(DS.psites||[]).map(o=>({name:o.name,lat:o.lat,lon:o.lon,p:DS_STD,note:'',url:'',dmin:o.dmin!=null?o.dmin:null,dmax:o.dmax!=null?o.dmax:null,level:o.level||'',types:o.type?[o.type]:[],_x:true,_d:(DS.pcond||{})[dsCellKey(o.lat,o.lon)]||null})):null,LL=PL||L;
+    const ev=x=>x.lat==null?null:x._x?(x._d&&x._d.time?dsEval(x,DS.day,x._d):null):dsEval(x,DS.day);
+    const ord=x=>{const e=ev(x);return x.lat==null?-2:e?e.score:-1};
+    const unp=PL?[]:L.filter(x=>x.lat==null);
+    list.innerHTML=LL.length?LL.filter(x=>x.lat!=null).sort((a,b)=>ord(b)-ord(a)).map(x=>{const e=ev(x),ed=canWrite&&!x._x?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Edit</button>':'';
       if(x.lat==null)return '<article class="card ds-site off"><div class="ds-h"><div><h3>'+esc(x.name)+'</h3><p class="sub">No position yet</p></div>'+(canWrite?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Add its position</button>':'')+'</div></article>';
-      if(!e)return '<article class="card ds-site"><div class="ds-h"><div><h3>'+esc(x.name)+'</h3><p class="sub">'+(DS.err?'Conditions are not available right now. Try again in a moment.':(DS.data[dsCellKey(x.lat,x.lon)]||{}).pending?'Sea forecast on its way. It is updated every 3 hours.':(DS.data[dsCellKey(x.lat,x.lon)]||{}).time?'No diving hours left today.':'Loading conditions…')+'</p></div>'+ed+'</div></article>';
+      if(!e)return '<article class="card ds-site"><div class="ds-h"><div><h3>'+esc(x.name)+'</h3><p class="sub">'+(DS.err&&!x._x?'Conditions are not available right now. Try again in a moment.':(x._x?(x._d||{}):(DS.data[dsCellKey(x.lat,x.lon)]||{})).pending?'Sea forecast on its way. It is updated every 3 hours.':(x._x?(x._d||{}):(DS.data[dsCellKey(x.lat,x.lon)]||{})).time?'No diving hours left today.':'Loading conditions…')+'</p></div>'+ed+'</div></article>';
       return '<article class="card ds-site" data-n="'+esc(x.name)+'"><div class="ds-h"><div><h3>'+esc(x.name)+'</h3>'+dsMeta(x)+'<p class="sub"><span>Best time</span> '+dsHH(e.from)+'–'+dsHH(e.to)+'</p></div><span class="ds-score '+dsCls(e.score)+'">'+e.score+'%</span></div>'+
         '<div class="ds-bars" aria-hidden="true">'+e.hrs.map(h=>h.s==null?'<span class="n" style="--h:8%" title="'+dsHH(h.h)+'"><i>'+(h.h%3===0?h.h:'')+'</i></span>':'<span class="'+dsCls(h.s)+'" style="--h:'+Math.max(8,h.s)+'%" title="'+dsHH(h.h)+' · '+h.s+'%"><i>'+(h.h%3===0?h.h:'')+'</i></span>').join('')+'</div>'+(e.hrs.some(h=>h.s==null)?'<p class="hint ds-grey">Grey hours: already past, no forecast available.</p>':'')+
-        dsAnalysis(e)+(x.note?'<p class="hint ds-note">'+esc(x.note)+'</p>':'')+'<div class="ds-act">'+(x.url?'<a class="btn ghost sm" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">More info</a>':'')+ed+'</div></article>'}).join('')+(unp.length?'<details class="card ds-unp"><summary><b>'+unp.length+'</b> <span>dive sites without a position</span></summary><ul>'+unp.map(x=>'<li><span class="ds-nn">'+esc(x.name)+'</span>'+(canWrite?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Add its position</button>':'')+'</li>').join('')+'</ul></details>':''):'<section class="card"><p class="hint" style="margin:0">No dive site yet.</p></section>';
-    const far=dsAllSites().filter(x=>dsFar(x,g)).length;
+        dsAnalysis(e)+(x.note?'<p class="hint ds-note">'+esc(x.note)+'</p>':'')+'<div class="ds-act">'+(x.url?'<a class="btn ghost sm" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">More info</a>':'')+ed+'</div></article>'}).join('')+(unp.length?'<details class="card ds-unp"><summary><b>'+unp.length+'</b> <span>dive sites without a position</span></summary><ul>'+unp.map(x=>'<li><span class="ds-nn">'+esc(x.name)+'</span>'+(canWrite?'<button type="button" class="btn ghost sm" data-act="dsEdit" data-n="'+esc(x.name)+'">Add its position</button>':'')+'</li>').join('')+'</ul></details>':''):'<section class="card"><p class="hint" style="margin:0">'+(DS.place?(DS.psites?'No dive site found around this place.':'Loading dive sites…'):'No dive site yet.')+'</p></section>';
+    const far=DS.place?0:dsAllSites().filter(x=>dsFar(x,g)).length;
     if(far)list.insertAdjacentHTML('beforeend','<section class="card ds-farc"><p class="hint" style="margin:0"><b>'+far+'</b> <span>dive sites more than 50 km away are hidden.</span></p><button type="button" class="btn ghost sm" data-act="dsFar">'+(DS.showFar?'Hide them':'Show them')+'</button></section>');
-    dsNearShow();dsMapDraw();dsLoad();
+    if(DS.place){const nr=$('#dsNear');if(nr)nr.hidden=true}else dsNearShow();dsMapDraw();dsLoad();
   }
 };
 const dsNorm=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(wreck|the|dive site)\b/g,' ').replace(/\s+/g,' ').trim();
