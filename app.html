@@ -194,6 +194,7 @@ html,body{overflow-x:clip;max-width:100%}
 .ds-tide,.ds-tide-in{overflow:hidden;max-width:100%}
 .ds-top,.ds-mapc,.ds-list,.ds-site,.ds-search,.ds-res,.ds-near,.ds-hsel,.ds-ah,.ds-facts,.ds-hwrap{max-width:100%;min-width:0}
 .ds-ah>div{min-width:0}.ds-ah h2{overflow-wrap:anywhere}
+.ds-ri.act{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}.ds-res{position:relative;z-index:5}
 </style><script>
 /* ---------- languages (translation layer over the page; data is never touched) ---------- */
 (function(){
@@ -4488,13 +4489,32 @@ async function dsGeocode(q){const k='dd-geo:'+q.toLowerCase();try{const c=JSON.p
     r=(j.features||[]).filter(f=>{const p=f.properties||{};return !['highway','building','amenity','shop'].includes(p.osm_key)&&!['hotel','guest_house','hostel','restaurant','cafe','bar','house'].includes(p.osm_value)}).slice(0,5).map(f=>{const p=f.properties||{},c=(f.geometry||{}).coordinates||[];return{name:String(p.name||q).slice(0,60),label:[p.state||p.county||p.city,p.country].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', '),lat:+c[1],lon:+c[0]}})}}catch(e2){}}
   r=r.filter(o=>isFinite(o.lat)&&isFinite(o.lon)).map(o=>({name:o.name,label:o.label,lat:Math.round(o.lat*1e5)/1e5,lon:Math.round(o.lon*1e5)/1e5}));
   try{if(r.length)localStorage.setItem(k,JSON.stringify({t:Date.now(),r}))}catch(e){}return r}
+const DS_SC={};
+const dsPhotonOk=f=>{const p=f.properties||{};return ['place','natural','boundary'].includes(p.osm_key)&&!['farm','house','isolated_dwelling','neighbourhood','quarter','plot'].includes(p.osm_value)}; // islands, towns, bays, reefs, beaches
+const DS_RANK={country:0,archipelago:0,island:0,islands:0,state:1,city:1,town:1,islet:1,bay:1,reef:1,beach:1,cape:1,peninsula:1,strait:1,village:2,county:2,region:2,municipality:2,suburb:3,locality:3,hamlet:4};
+const dsPhotonHit=f=>{const p=f.properties||{},c=(f.geometry||{}).coordinates||[];return{rank:DS_RANK[p.osm_value]!=null?DS_RANK[p.osm_value]:3,name:String(p.name||'').slice(0,60),label:[p.state||p.county||p.city,p.country].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', '),lat:Math.round(c[1]*1e5)/1e5,lon:Math.round(c[0]*1e5)/1e5}};
+function dsMerge(lists){const out=[];lists.forEach(l=>l.forEach(o=>{if(!o||!o.name||!isFinite(o.lat)||!isFinite(o.lon))return;if(out.some(m=>dsNorm(m.name)===dsNorm(o.name)&&dsKm(m,o)<30))return;out.push(o)}));return out.slice(0,8)}
+async function dsSuggest(q){const key=q.toLowerCase();if(DS_SC[key])return DS_SC[key];
+  const n=dsNorm(q),g=dsGeo(),lang=(document.documentElement.lang||'en').slice(0,2)==='fr'?'fr':'en';
+  const mine=dsAllSites().filter(x=>x.lat!=null&&n&&dsNorm(x.name).includes(n)).slice(0,3).map(x=>({name:x.name,label:'Your dive site',lat:x.lat,lon:x.lon}));
+  const [sv,ph]=await Promise.all([
+    window.__fn('place-search',{q}).then(r=>r&&r.ok&&r.j&&Array.isArray(r.j.results)?r.j.results.slice(0,3):[]).catch(()=>[]),
+    // two Photon asks: a light and a strong pull towards the dive center's area ("komo" finds Komodo, "gili" the Gili islands)
+    Promise.all([g?'&lat='+g.lat+'&lon='+g.lon+'&zoom=8&location_bias_scale=0.6':'',g?'&lat='+g.lat+'&lon='+g.lon:''].map(b=>fetch('https://photon.komoot.io/api/?limit=10&lang='+lang+b+'&q='+encodeURIComponent(q)).then(x=>x.ok?x.json():null).then(j=>((j&&j.features)||[]).filter(dsPhotonOk).map(dsPhotonHit)).catch(()=>[]))).then(([a,b])=>{const all=a.concat(b);return all.sort((x,y)=>(x.rank-y.rank)||(g?dsKm(g,x)-dsKm(g,y):0))})]);
+  return DS_SC[key]=dsMerge([mine,sv,ph])}
+function dsShowRes(all,empty){const box=$('#dsRes'),q=$('#dsQ');DS.res=all;DS.rsel=-1;box.hidden=false;if(q)q.setAttribute('aria-expanded','true');
+  box.innerHTML=all.length?'<ul class="ds-rl" role="listbox" aria-label="Results">'+all.map((o,i)=>'<li role="presentation"><button type="button" role="option" id="dsOpt'+i+'" aria-selected="false" class="ds-ri" data-act="dsGo" data-i="'+i+'"><span class="ds-rn">'+esc(o.name)+'</span><span class="ds-rs">'+esc(o.label||'')+'</span></button></li>').join('')+'</ul>':(empty?'<p class="hint ds-resmsg">'+empty+'</p>':'')}
+function dsResHide(){const box=$('#dsRes'),q=$('#dsQ');if(box)box.hidden=true;if(q){q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')}}
+function dsResMove(k){const n=(DS.res||[]).length;if(!n)return;DS.rsel=((DS.rsel+1+k)%(n+1)+(n+1))%(n+1)-1;
+  $$('#dsRes .ds-ri').forEach((b,i)=>{b.classList.toggle('act',i===DS.rsel);b.setAttribute('aria-selected',String(i===DS.rsel))});
+  const q=$('#dsQ');if(q){if(DS.rsel>=0)q.setAttribute('aria-activedescendant','dsOpt'+DS.rsel);else q.removeAttribute('aria-activedescendant')}}
 async function dsFind(){const q=($('#dsQ').value||'').trim(),box=$('#dsRes');if(q.length<2){box.hidden=true;return}
   const n=dsNorm(q),mine=dsAllSites().filter(x=>x.lat!=null&&n&&dsNorm(x.name).includes(n)).slice(0,4).map(x=>({name:x.name,label:'Your dive site',lat:x.lat,lon:x.lon}));
   box.hidden=false;box.innerHTML='<p class="hint ds-resmsg">Searching…</p>';
   const [sv,pl]=await Promise.all([window.__fn('place-search',{q}).then(r=>r&&r.ok&&r.j&&Array.isArray(r.j.results)?r.j.results:[]).catch(()=>[]),dsGeocode(q).catch(()=>[])]);
   const res=sv.filter(o=>o.kind==='site').slice(0,4).concat(pl);
-  const all=mine.concat(res.filter(o=>!mine.some(m=>dsKm(m,o)<0.3))).slice(0,8);DS.res=all;
-  box.innerHTML=all.length?'<ul class="ds-rl" aria-label="Results">'+all.map((o,i)=>'<li><button type="button" class="ds-ri" data-act="dsGo" data-i="'+i+'"><span class="ds-rn">'+esc(o.name)+'</span><span class="ds-rs">'+esc(o.label||'')+'</span></button></li>').join('')+'</ul>':'<p class="hint ds-resmsg">No place found. Try another spelling.</p>'}
+  const all=dsMerge([mine,res,DS_SC[q.toLowerCase()]||[]]);
+  dsShowRes(all,'No place found. Try another spelling.')}
 const DS_STD={expo:[],maxWind:25,maxWave:1.5,maxCur:1.5,tide:'any'};
 async function dsPlaceSites(){const p=DS.place;if(!p)return;const k=p.lat.toFixed(2)+','+p.lon.toFixed(2);if(DS.psKey===k)return;DS.psKey=k;DS.psites=null;DS.pcond={};
   let list=[];for(let t=0;t<3&&DS.place&&DS.psKey===k;t++){try{const r=await window.__fn('divesites-near',{lat:p.lat,lon:p.lon});if(r&&r.ok&&r.j&&Array.isArray(r.j.sites)&&!r.j.error){list=r.j.sites;break}}catch(e){}await new Promise(z=>setTimeout(z,8000))}
@@ -4707,7 +4727,7 @@ async function dsSaveGeo(lat,lon){
 V.sites={
   shell(m){
     m.innerHTML='<div class="head"><div><h1>Dive sites</h1><p class="sub">Conditions for the next 3 days, from live marine forecasts. Indicative only: your guides decide.</p></div>'+(canWrite?'<div class="toolbar"><button type="button" class="btn" data-act="dsNew">+ Dive site</button></div>':'')+'</div>'+
-      '<form class="ds-search" id="dsSearch" role="search" autocomplete="off"><input id="dsQ" type="search" enterkeyhint="search" maxlength="80" placeholder="Search a place or a dive site" aria-label="Search a place or a dive site"><button type="submit" class="btn sm">Search</button></form><div class="ds-res card" id="dsRes" hidden></div>'+
+      '<form class="ds-search" id="dsSearch" role="search" autocomplete="off"><input id="dsQ" type="search" enterkeyhint="search" maxlength="80" placeholder="Search a place or a dive site" aria-label="Search a place or a dive site" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dsRes" autocomplete="off"><button type="submit" class="btn sm">Search</button></form><div class="ds-res card" id="dsRes" hidden></div>'+
       '<div class="ds-days" id="dsDays" role="tablist" aria-label="Day"></div><p class="ds-hsel" id="dsHourSel"></p>'+
       '<section class="card ds-top ds-area" id="dsArea" hidden></section><section class="card ds-top" id="dsTop"></section>'+
       '<section class="card ds-mapc"><div id="dsMap" class="ds-map"></div><div class="ds-maprow"><div class="ds-lay" role="group" aria-label="Map"><button type="button" class="ds-layb" data-act="dsLayer" data-k="map">Map</button><button type="button" class="ds-layb" data-act="dsLayer" data-k="sat">Satellite</button></div><p class="hint ds-attr">Weather: MET Norway · Sea: generated using E.U. Copernicus Marine Service Information · Map and dive sites © OpenStreetMap contributors, Wikidata · Satellite: Sentinel-2 cloudless by EOX</p>'+(canEdit?'<div class="ds-geob"><button type="button" class="btn ghost sm" data-act="dsGeoMe" id="dsMeB">Use my location</button><button type="button" class="btn ghost sm" data-act="dsMove" id="dsMoveB">Change location</button></div>':'')+'</div></section>'+
@@ -4722,7 +4742,7 @@ V.sites={
     {const hs=$('#dsHourSel');if(hs){const h=dsSelHour(anyD);hs.innerHTML='<span>Scores at</span> <b>'+dsHH(h)+'</b>'+(DS.hour!=null?' <button type="button" class="btn ghost sm" data-act="dsNow">Now</button>':' <span class="hint">(now)</span>')+' <span class="hint">Tap an hour to see every dive site at that time.</span>'}}
     $$('.ds-layb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===dsLayerPref())));
     const mb=$('#dsMoveB');if(mb){mb.hidden=!g;mb.setAttribute('aria-pressed',String(DS.moveGeo))}const me=$('#dsMeB');if(me)me.hidden=!g;
-    const top=$('#dsTop');{const f=$('#dsSearch');if(f&&!f._b){f._b=1;f.addEventListener('submit',ev=>{ev.preventDefault();dsFind()});$('#dsQ').addEventListener('input',ev=>{if(!ev.target.value.trim())$('#dsRes').hidden=true})}}
+    const top=$('#dsTop');{const f=$('#dsSearch');if(f&&!f._b){f._b=1;f.addEventListener('submit',ev=>{ev.preventDefault();if(DS.rsel>=0&&DS.res&&DS.res[DS.rsel]){ACT.dsGo({dataset:{i:String(DS.rsel)}});return}dsFind()});const qi=$('#dsQ');qi.addEventListener('input',ev=>{const v=ev.target.value.trim();clearTimeout(DS.sugT);if(v.length<2){dsResHide();return}DS.sugT=setTimeout(async()=>{const r=await dsSuggest(v);if(($('#dsQ').value||'').trim()!==v)return;if(r.length)dsShowRes(r);else dsResHide()},250)});qi.addEventListener('keydown',ev=>{if(ev.key==='ArrowDown'){ev.preventDefault();dsResMove(1)}else if(ev.key==='ArrowUp'){ev.preventDefault();dsResMove(-1)}else if(ev.key==='Escape')dsResHide()});document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest('#dsSearch,#dsRes'))dsResHide()})}}
     {const ar=$('#dsArea'),T=dsTarget();if(T&&!DS.moveGeo){ar.hidden=false;ar.innerHTML=dsArea();dsTideHover();dsPlaceLoad()}else ar.hidden=true}
     if(DS.place&&!DS.moveGeo){top.innerHTML=dsAreaSites()}
     else if(!g){top.innerHTML='<h2>Where is your dive center?</h2><p class="hint">We use it to find your sea conditions. Only the dive center position is saved, never your team’s.</p>'+
