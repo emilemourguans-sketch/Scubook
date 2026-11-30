@@ -1,0 +1,23 @@
+# Copied to the Scubook repository as .github/workflows/copernicus-check.yml (script: .github/marine/check_copernicus.py).
+# Every day: are the Copernicus Marine files read by the Dive sites tab still at the same addresses and versions?
+# A failure makes GitHub e-mail the repository owner. No secret needed (the catalogue and the files are public).
+name: Copernicus check
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/marine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet copernicusmarine==2.5.2
+      - run: python .github/marine/check_copernicus.py
