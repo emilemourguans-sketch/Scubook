@@ -176,6 +176,8 @@ header.sc .w{background:rgba(255,255,255,.9)}
 .links .btn.s{white-space:nowrap}
 @media(max-width:420px){.links .btn.s{padding:0 14px;font-size:13.5px}header .w{padding-right:6px}.links{gap:6px}}
 @media(max-width:420px){header .wm{font-size:22px}header .w{padding-left:14px}.links .lgm-b{padding:0 6px}.links .lgm-b .chev{display:none}.links .btn.s{padding:0 12px;font-size:13px}.mb{margin-right:-4px}}
+/* no sideways scrolling on any page (Safari counts floating chips and glows that stick out of the screen) */
+html,body{max-width:100%;overflow-x:clip}
 .browser .bar{position:relative}
 .browser .bar .url{font-style:normal;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 12px/1 Inter,system-ui,sans-serif;letter-spacing:0;color:var(--soft);padding:6px 16px;border-radius:8px;background:rgba(10,37,64,.045)}
 .vwrap{max-width:1080px;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 90px -40px rgba(0,0,0,.6)}
