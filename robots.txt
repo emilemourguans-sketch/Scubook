@@ -2,5 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /checkin.html
 Disallow: /book.html
+# server addresses used by the app, not pages
+Disallow: /rest/
+Disallow: /auth/
+Disallow: /functions/
 
 Sitemap: https://scubook.app/sitemap.xml
