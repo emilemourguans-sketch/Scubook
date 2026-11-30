@@ -1427,6 +1427,16 @@ function buildNav(){
   if(typeof lvBadge==='function')lvBadge();
 }
 
+function navFit(){const n=document.getElementById('navIn');if(!n)return;let more=n.querySelector('.tabMore');
+  const tabs=[...n.querySelectorAll('.tab:not(.tabMore)')];tabs.forEach(t=>t.style.display='');if(more)more.style.display='';
+  if(matchMedia('(max-width:760px)').matches)return;
+  if(n.scrollWidth<=n.clientWidth+1)return;
+  if(!more){more=document.createElement('button');more.type='button';more.className='tab tabMore';more.dataset.act='navMore';more.setAttribute('aria-haspopup','dialog');more.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>More</span>';n.appendChild(more)}
+  more.style.display='flex';const hid=[];
+  for(let k=tabs.length-1;k>0&&n.scrollWidth>n.clientWidth+1;k--){if(tabs[k].getAttribute('aria-current')==='page')continue;tabs[k].style.display='none';hid.unshift(tabs[k].dataset.v)}
+  more.dataset.h=hid.join(',');n.scrollLeft=0}
+(function(){const b0=buildNav;buildNav=function(){b0.apply(this,arguments);navFit()};let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(navFit,120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(navFit)})();
+
 /* ---------- state ---------- */
 let db=null,dl=null,canEdit=false,canWrite=true;
 const ME={name:'',level:''};
