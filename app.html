@@ -4575,6 +4575,8 @@ async function dsPlaceLoad(){if(DS.place)dsPlaceSites();const p=dsTarget();if(!p
   if(ST.view==='sites')V.sites.fill()}
 function dsLocalNow(tz){try{const f=new Intl.DateTimeFormat('en-CA',{timeZone:tz||'UTC',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}),q={};f.formatToParts(new Date()).forEach(x=>q[x.type]=x.value);return q.year+'-'+q.month+'-'+q.day+'T'+(q.hour==='24'?'00':q.hour)+':00'}catch(e){return ''}}
 function dsArrow(deg){return deg==null?'':'<svg class="ds-arr" viewBox="0 0 12 12" aria-hidden="true" style="transform:rotate('+Math.round(deg+180)+'deg)"><path d="M6 1v10M6 1L2.5 4.5M6 1l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+function dsPk(p,a,q){const den=p-2*a+q;let o=den?.5*(p-q)/den:0;o=Math.max(-.5,Math.min(.5,o));return{o,v:a-.25*(p-q)*o}}
+function dsHM(t,o){let m=(+t.slice(11,13))*60+(+t.slice(14,16)||0)+Math.round(o*60);m=(m+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function dsTideSvg(d,W,H){const sea=d.sea||[],n=sea.length,ok=sea.map((v,i)=>v!=null?i:-1).filter(i=>i>=0);if(ok.length<6)return '';
   const vals=ok.map(i=>sea[i]),mn=Math.min(...vals),mx=Math.max(...vals),Lp=40,Rp=10,Tp=22,Bp=38,iw=W-Lp-Rp,ih=H-Tp-Bp;
   const X=i=>Lp+i*iw/Math.max(1,n-1),Y=v=>Tp+(mx===mn?ih/2:(mx-v)*ih/(mx-mn)),f=v=>v.toFixed(1);
@@ -4587,8 +4589,8 @@ function dsTideSvg(d,W,H){const sea=d.sea||[],n=sea.length,ok=sea.map((v,i)=>v!=
   g+='<line class="ds-tgrid" x1="'+Lp+'" x2="'+(W-Rp)+'" y1="'+(Tp+ih)+'" y2="'+(Tp+ih)+'"/>';
   g+='<text class="ds-tax" x="'+(Lp-6)+'" y="'+f(Y(mx)+4)+'" text-anchor="end">'+mx.toFixed(1)+' m</text><text class="ds-tax" x="'+(Lp-6)+'" y="'+f(Y(mn)+4)+'" text-anchor="end">'+mn.toFixed(1)+' m</text>';
   let mk='';for(let i=1;i<n-1;i++){const a=sea[i-1],b=sea[i],c=sea[i+1];if(a==null||b==null||c==null)continue;const hi=b>=a&&b>c,lo=b<=a&&b<c;if(!hi&&!lo)continue;
-    const inSel=sel&&i>=sel.i0&&i<=sel.i1;mk+='<circle class="ds-tpt" cx="'+f(X(i))+'" cy="'+f(Y(b))+'" r="4"/>';
-    if(inSel)mk+='<text class="ds-tlab" x="'+f(X(i))+'" y="'+f(hi?Y(b)-9:Y(b)+16)+'" text-anchor="middle">'+d.time[i].slice(11,16)+'</text>'}
+    const inSel=sel&&i>=sel.i0&&i<=sel.i1,P=dsPk(a,b,c);mk+='<circle class="ds-tpt" cx="'+f(X(i+P.o))+'" cy="'+f(Y(P.v))+'" r="4"/>';
+    if(inSel)mk+='<text class="ds-tlab" x="'+f(X(i+P.o))+'" y="'+f(hi?Y(P.v)-9:Y(P.v)+16)+'" text-anchor="middle">'+dsHM(d.time[i],P.o)+'</text>'}
   const now=d.time.indexOf(dsLocalNow(d.tz));let nl='';if(now>=0)nl='<line class="ds-tnow" x1="'+f(X(now))+'" x2="'+f(X(now))+'" y1="'+(Tp-6)+'" y2="'+(Tp+ih)+'"/><text class="ds-tnowl" x="'+f(X(now))+'" y="'+(Tp-9)+'" text-anchor="middle">Now</text>';
   return '<div class="ds-tide-in" data-n="'+n+'" data-l="'+Lp+'" data-w="'+iw+'"><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Tide height over the next 3 days">'+g+'<path class="ds-tarea" d="'+area+'"/><path class="ds-tline" d="'+line+'"/>'+mk+nl+'<line class="ds-thair" x1="0" x2="0" y1="'+Tp+'" y2="'+(Tp+ih)+'" visibility="hidden"/></svg><div class="ds-ttip" hidden></div></div>'}
 function dsTideHover(){const box=document.querySelector('#dsArea .ds-tide');if(!box)return;const d=DS.pdata;if(!d||!d.sea)return;
@@ -4619,7 +4621,7 @@ function dsArea(){const p=dsTarget(),d=DS.pdata&&DS.pdata.key===dsCellKey(p.lat,
     rain.length?(rain.reduce((a,b)=>a+b,0)>=0.5?chip('Rain',r1(rain.reduce((a,b)=>a+b,0))+' mm'):'<span class="ds-f"><b>Dry</b></span>'):''].join('');
   const e=dsEval({lat:p.lat,lon:p.lon,p:{expo:[],maxWind:25,maxWave:1.5,maxCur:1.5,tide:'any'}},dix,d);
   const score=e?'<div class="ds-ascore"><span class="ds-score '+dsCls(e.score)+'">'+e.score+'%</span><div><p class="ds-al2"><span>At</span> '+dsHH(e.sel)+' · <span>Best time</span> '+dsHH(e.bestFrom)+'–'+dsHH(e.bestTo)+'</p><p class="hint" style="margin:0">Same score for every dive site, from live forecasts.</p></div></div>':(dix===0?'<p class="hint" style="margin:0">No diving hours left today.</p>':'');
-  const td=dsTideDay(d,day),tides=td.ex.length?'<p class="ds-tides">'+td.ex.map(x=>'<span><b>'+(x.hi?'High tide':'Low tide')+'</b> '+dsHH(x.h)+'</span>').join('')+'</p>':'';
+  const td=dsTideDay(d,day),tides=td.ex.length?'<p class="ds-tides">'+td.ex.map(x=>'<span><b>'+(x.hi?'High tide':'Low tide')+'</b> '+(x.t||dsHH(x.h))+'</span>').join('')+'</p>':'';
   const slots=[6,8,10,12,14,16].map(h=>day.i0+h-(+d.time[day.i0].slice(11,13))).filter(i=>i>=day.i0&&i<=day.i1);
   const cell=(i,k)=>{if(k==='w'){const a=Math.max(dsV(d.wave,i)||0,dsV(d.swell,i)||0),s2=(dsV(d.swell,i)||0)>(dsV(d.wave,i)||0);return r1(a)+' m'+dsArrow(s2?dsV(d.swellDir,i):dsV(d.waveDir,i))}
     if(k==='v'){const wi=dsWx(d,i),w=wi<0?null:dsV(d.wind,wi);return w==null?'–':Math.round(w)+dsArrow(dsV(d.windDir,wi))}
@@ -4646,7 +4648,7 @@ function dsDays(d){const out=[];(d.time||[]).forEach((t,i)=>{const k=t.slice(0,1
 function dsTideDay(d,day){const v=k=>dsV(d.sea,k);let mn=Infinity,mx=-Infinity,mr=0;
   for(let k=day.i0;k<=day.i1;k++){const a=v(k);if(a==null)continue;mn=Math.min(mn,a);mx=Math.max(mx,a);const p=v(k-1),n=v(k+1);if(p!=null&&n!=null)mr=Math.max(mr,Math.abs(n-p)/2)}
   let big=0;const n=(d.sea||[]).length;for(let k=0;k<n;k+=24){let a=Infinity,b=-Infinity;for(let j=k;j<Math.min(n,k+24);j++){const x=v(j);if(x!=null){a=Math.min(a,x);b=Math.max(b,x)}}if(b>a)big=Math.max(big,b-a)}
-  const ex=[];for(let k=day.i0;k<=day.i1;k++){const p=v(k-1),a=v(k),q=v(k+1);if(p==null||a==null||q==null)continue;if(a>=p&&a>q)ex.push({h:+d.time[k].slice(11,13),hi:true});else if(a<=p&&a<q)ex.push({h:+d.time[k].slice(11,13),hi:false})}
+  const ex=[];for(let k=day.i0;k<=day.i1;k++){const p=v(k-1),a=v(k),q=v(k+1);if(p==null||a==null||q==null)continue;if(a>=p&&a>q)ex.push({h:+d.time[k].slice(11,13),hi:true,t:dsHM(d.time[k],dsPk(p,a,q).o)});else if(a<=p&&a<q)ex.push({h:+d.time[k].slice(11,13),hi:false,t:dsHM(d.time[k],dsPk(p,a,q).o)})}
   return{mn,mx,mr,range:mx>mn?mx-mn:0,spring:big?(mx-mn)/big:0,ex}}
 function dsTide(d,i,td){const a=dsV(d.sea,i);if(a==null||!td)return null;const p=dsV(d.sea,i-1)!=null?dsV(d.sea,i-1):a,n=dsV(d.sea,i+1)!=null?dsV(d.sea,i+1):a;
   return{rate:td.mr?Math.abs(n-p)/2/td.mr:0,lvl:td.mx>td.mn?(a-td.mn)/(td.mx-td.mn):.5,rising:n>=p,spring:td.spring}}
@@ -4698,7 +4700,7 @@ function dsAnalysis(e){const h=e.a,d=e.d,i=e.i,td=e.td;
   const wx=(h.storm?'<span>Thunderstorm risk</span>':h.rain>=1?'<span>Rain</span> '+h.rain.toFixed(1)+' mm':h.rain>=.2?'<span>Showers</span>':'<span>Dry</span>')+(h.cloud!=null?' · <span>Clouds</span> '+Math.round(h.cloud)+'%':'');
   const sst=dsV(d.sst,i);
   return '<div class="ds-an">'+dsRow('Sea state',h.sea,sea)+dsRow('Wind',h.win,win)+dsRow('Current and tide',h.cur,h.curEff.toFixed(1)+' kn · '+tide+big)+dsRow('Weather',h.wx,wx)+'</div>'+
-    ((td.ex.length||sst!=null)?'<p class="ds-tides">'+td.ex.map(x=>'<span><b>'+(x.hi?'High tide':'Low tide')+'</b> '+dsHH(x.h)+'</span>').join('')+(sst!=null?'<span><b>Water</b> '+Math.round(sst)+'°C</span>':'')+'</p>':'')+
+    ((td.ex.length||sst!=null)?'<p class="ds-tides">'+td.ex.map(x=>'<span><b>'+(x.hi?'High tide':'Low tide')+'</b> '+(x.t||dsHH(x.h))+'</span>').join('')+(sst!=null?'<span><b>Water</b> '+Math.round(sst)+'°C</span>':'')+'</p>':'')+
     '<p class="hint ds-formula">Same score for every dive site, from live forecasts: half the average (30% sea, 25% wind, 30% current and tide, 15% weather), half the weakest of the four, at the hour shown.</p>'}
 function dsDayLabel(k,ix){if(ix===0)return 'Today';if(ix===1)return 'Tomorrow';try{return new Date(k+'T12:00:00').toLocaleDateString(document.documentElement.lang||'en',{weekday:'long'})}catch(e){return k}}
 const DS_ML='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.';
