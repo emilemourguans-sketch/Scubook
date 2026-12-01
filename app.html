@@ -5682,7 +5682,7 @@ async function publishPublic(){
 }
 function docRef(n,id){
   return{id:id,
-    async set(d){const v=clone(d);mirrorBrand(n,id,v);await write(()=>api('/rest/v1/docs?on_conflict=centre_id,collection,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{collection:n,id:id,data:v,updated_at:new Date().toISOString()}}),n,()=>{colOf(n)[id]=v})},
+    async set(d){const v=clone(d);mirrorBrand(n,id,v);if(n==='config'){await write(()=>api('/rest/v1/rpc/merge_doc',{method:'POST',body:{p_collection:n,p_id:id,p_patch:v}}),n,()=>{colOf(n)[id]=Object.assign({},colOf(n)[id]||{},v)});return}await write(()=>api('/rest/v1/docs?on_conflict=centre_id,collection,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{collection:n,id:id,data:v,updated_at:new Date().toISOString()}}),n,()=>{colOf(n)[id]=v})},
     async update(d){const v=clone(d);mirrorBrand(n,id,v);await write(()=>api('/rest/v1/rpc/merge_doc',{method:'POST',body:{p_collection:n,p_id:id,p_patch:v}}),n,()=>{colOf(n)[id]=Object.assign({},colOf(n)[id]||{},v)})},
     async delete(){await write(()=>api('/rest/v1/docs?collection=eq.'+encodeURIComponent(n)+'&id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}}),n,()=>{delete colOf(n)[id]})},
     onSnapshot(cb,eb){ // single doc (config/main)
