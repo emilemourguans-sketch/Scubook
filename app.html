@@ -2509,7 +2509,7 @@ function subRender(){
   const el=document.getElementById('subCard');if(!el)return;
   const c=window.__centre||{},b=c.billing||{};
   if(!window.DD_STANDALONE||/[?&]demo/.test(location.search)||!canEdit||window.__viewC){el.hidden=true;return}
-  const xq=shopExtra(window.__cid),plan=xq?'Monthly · €'+xq+' per month':(c.plan==='yearly'?'Yearly · €854 per year':'Monthly · €89 per month');
+  const xq=(window.shopExtra?window.shopExtra(window.__cid):0),plan=xq?'Monthly · €'+xq+' per month':(c.plan==='yearly'?'Yearly · €854 per year':'Monthly · €89 per month');
   const st=c.status==='active'?(b.status==='past_due'?'Payment overdue':'Active'):c.status==='trial'?'Free trial':c.status==='suspended'?'Paused':'Awaiting payment';
   const nb=b.cancel_at?'Ends on '+fmtLong(String(b.cancel_at).slice(0,10)):b.next_bill?'Next payment on '+fmtLong(String(b.next_bill).slice(0,10)):'';
   el.hidden=false;
@@ -5497,7 +5497,7 @@ const LOCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" w
 const CHECK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const FEATURES=['Bookings, planning and calendar','QR check-in for divers','Payments, marine fees and receipts','Commissions and payroll','Unlimited staff accounts'];
 try{PAYTEST()}catch(e){}
-function shopExtra(id){const own=(window.__shops||[]).filter(x=>x.owner),i=own.findIndex(x=>x.id===id);return i<1?0:(i===1?60:49)}
+function shopExtra(id){const own=(window.__shops||[]).filter(x=>x.owner),i=own.findIndex(x=>x.id===id);return i<1?0:(i===1?60:49)}window.shopExtra=shopExtra;
 function payScreen(state,c,role,email){if(window.__bootHide)window.__bootHide();
   return new Promise(resolve=>{
     const mgr=role==='manager',pdl=!!(CFG.paddle&&CFG.paddle.token&&(CFG.paddle.env!=='sandbox'||PAYTEST())),pay=pdl?'paddle':(CFG.checkout||''),wait=PAID_AT&&Date.now()-PAID_AT<90000,late=PAID_AT&&!wait;
