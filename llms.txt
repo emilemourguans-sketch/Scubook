@@ -5,7 +5,7 @@
 ## Key facts
 
 - Product: web app for dive centers, works in any browser on computer, tablet and phone. Nothing to install.
-- Price: one plan, €89 per month. 20% off when billed yearly (€71 per month, billed €854 per year).
+- Price: one plan, €89 per month. 20% off when billed yearly (€71 per month, billed €854 per year). Several dive shops: €149 per month for 2, then €49 per month for each extra one.
 - Setup: about 10 minutes.
 - Free 24-hour demo, no credit card.
 - Features: bookings, schedule and instructors; QR check-in for guests; booking confirmations and reminders by WhatsApp (message written for you, one tap) and e-mail (one click); dive site conditions scored out of 100, hour by hour, from live marine forecasts (Copernicus Marine, MET Norway) with tide charts; payments and marine fees; commissions and payroll; marketing report and inventory; team chat, documents, days off; unlimited staff accounts; your logo and colors everywhere.
@@ -21,6 +21,10 @@
 - [Commissions](https://scubook.app/dive-instructor-commission.html): Instructor commissions calculated automatically for dive centers: a percentage for courses, a fixed amount per fun dive, individual or shared pool. Free demo.
 - [Confirmations](https://scubook.app/dive-center-booking-confirmations.html): WhatsApp and e-mail booking confirmations and reminders for dive centers, written for you with the guest's name, activity, instructor, date and time.
 - [Dive sites](https://scubook.app/dive-site-conditions.html): dive site conditions for dive centers, every site scored out of 100 from live marine forecasts, with waves, wind, currents, tides and weather, hour by hour.
+- [Boat manifest](https://scubook.app/dive-boat-manifest.html): digital boat manifest for dive centers: who dives on which boat, with which instructor and at which site, places left, on every phone.
+- [Marine fees](https://scubook.app/dive-center-marine-park-fees.html): marine park and eco fees tracked apart from revenue: who still owes, collected in cash, shown on its own line on the receipt.
+- [Multi Dive Shop](https://scubook.app/multi-dive-shop-software.html): several dive shops in one account, each with its own bookings, team and settings. €149 per month for 2 shops, then €49 per month for each extra one.
+- [Guide](https://scubook.app/dive-center-management-guide.html): 7 practical ways to cut admin at a dive center.
 - [FAQ](https://scubook.app/faq.html): setup, pricing, QR check-in, commissions, marine fees, data safety, free demo
 - [Product video](https://scubook.app/scubook-tour.mp4): full tour of the app
 - [Video captions](https://scubook.app/scubook-tour.vtt): full text of the product video
