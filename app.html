@@ -6046,7 +6046,9 @@ if(!/[?&]demo(=|&|$)/.test(location.search))return;
 var K='dd-tour-v2';
 function crowPick(){var a=[].slice.call(document.querySelectorAll('#cList .crow'));return a.filter(function(x){return x.textContent.indexOf('→')>-1})[0]||a[0]}
 // [screen, element to show, show a "tap here" dot]
-var STEPS=[['home','#kpis'],['home','section.card.hw'],['customers',crowPick],['schedule','#pList .row'],['schedule','#pList .row .row-main',1],['sites','#dsArea'],['payments','#payList .row .btn.sm',1],['comm','#mkTable'],['gear','#gTiles'],['commission','#payLock'],['leave','#lvBal'],['settings','#brandCard'],['home',null]];
+function setTab(id){var x=document.querySelector('.setnav-b[aria-controls="'+id+'"]');if(!x)return false;if(x.getAttribute('aria-selected')!=='true')x.click();return true}
+function chatPick(){return document.getElementById('chatJoin')||document.querySelector('.chat-main')||document.querySelector('.chat-page')}
+var STEPS=[['home','#kpis'],['home','section.card.hw'],['customers',crowPick],['schedule','#pList .row'],['schedule','#pList .row .row-main',1],['sites','#dsArea'],['payments','#payList .row .btn.sm',1],['prices','#tList .group'],['comm','#mkTable'],['gear','#gTiles'],['docs','.doc-grid'],['chat',chatPick],['team','#stList'],['commission','#payLock'],['leave','#lvBal'],['settings','#brandCard',0,function(){return setTab('setp-center')}],['settings','.setnav-b[aria-controls="setp-book"]'],['home',null]];
 var T={
 en:{u:['Skip','Back','Next','Start exploring','Tour','{n} of {m}','Your Scubook tour'],s:[
 ['Welcome, {name}!','Here is the home screen of {centre}: today’s money, bookings and what needs attention, at a glance. It is all sample data, so try anything.'],
@@ -6056,11 +6058,16 @@ en:{u:['Skip','Back','Next','Start exploring','Tour','{n} of {m}','Your Scubook 
 ['Confirmed in one tap','Open a booking and tap WhatsApp confirmation: the message is already written with the name, activity, instructor and time.'],
 ['Can we dive there today?','Every dive site gets a score out of 100 from live marine forecasts. Tap an hour to find the best time to go.'],
 ['Nobody leaves without paying','Tap Collect and choose cash, card or transfer. Everything is in {cur}, and marine fees stay apart from your revenue.'],
+["Your prices, filled in for you", "Courses, fun dives and packages. Prices fill in by themselves on every booking, and you can import your price list."],
 ['Where your customers come from','Instagram, Google, hotels, friends: new customers and revenue for each source, straight from the check-in form.'],
 ['Inventory you can trust','Tap plus or minus to count. Every count shows who checked it and when.'],
+["Every paper in its folder", "Medical forms, insurance, boat papers: take a photo or add a file, and get a reminder before it expires."],
+["Your team chat", "Messages, photos and files for your team only, with notifications on the phone. No more personal WhatsApp groups."],
+["Your team, your rules", "Add instructors and staff with their languages and pay rules. Give each role the access you choose."],
 ['Pay stays private','Commissions and payroll are calculated from the dives your team really did, and locked with your own password.'],
 ['Days off, simple and fair','Instructors ask from their phone, you accept in one tap, and the shared pool follows.'],
 ['Make it {centre}','Your logo and colours everywhere, for the whole team. Change them here whenever you like.'],
+["Your check-in QR code", "In your own Dive Center, Settings › Bookings gives you your check-in link, a QR code and a poster to print. It is not available in the demo."],
 ['Ready, {name}?','Explore freely for 24 hours. Restart this tour any time with the Tour button.']]},
 fr:{u:['Passer','Retour','Suivant','Commencer à explorer','Visite','{n} sur {m}','Votre visite de Scubook'],s:[
 ['Bienvenue, {name} !','Voici l’accueil de {centre} : l’argent du jour, les réservations et ce qui demande votre attention, d’un coup d’œil. Tout est fictif, alors essayez tout.'],
@@ -6070,11 +6077,16 @@ fr:{u:['Passer','Retour','Suivant','Commencer à explorer','Visite','{n} sur {m}
 ['Confirmé en un appui','Ouvrez une réservation et touchez Confirmation WhatsApp : le message est déjà écrit avec le nom, l’activité, l’instructeur et l’heure.'],
 ['On peut plonger là-bas aujourd’hui ?','Chaque site reçoit une note sur 100 à partir des prévisions marines en direct. Touchez une heure pour trouver le meilleur moment.'],
 ['Personne ne part sans payer','Touchez Encaisser et choisissez espèces, carte ou virement. Tout est en {cur}, et les taxes marines restent à part.'],
+["Vos tarifs, remplis pour vous", "Cours, plongées loisir et forfaits. Les prix se remplissent tout seuls sur chaque réservation, et vous pouvez importer votre grille."],
 ['D’où viennent vos clients','Instagram, Google, hôtels, amis : nouveaux clients et chiffre d’affaires par source, directement depuis le check-in.'],
 ['Un inventaire fiable','Touchez plus ou moins pour compter. Chaque comptage indique qui l’a vérifié et quand.'],
+["Chaque papier dans son dossier", "Fiches médicales, assurances, papiers du bateau : prenez une photo ou ajoutez un fichier, et recevez un rappel avant l’expiration."],
+["Le chat de votre équipe", "Messages, photos et fichiers pour votre équipe seulement, avec notifications sur le téléphone. Fini les groupes WhatsApp perso."],
+["Votre équipe, vos règles", "Ajoutez instructeurs et staff avec leurs langues et leur mode de paie. Donnez à chaque rôle les accès que vous choisissez."],
 ['La paie reste privée','Commissions et paie calculées à partir des plongées vraiment faites, et protégées par votre propre mot de passe.'],
 ['Des congés simples et justes','Les instructeurs demandent depuis leur téléphone, vous acceptez en un appui, et la cagnotte suit.'],
 ['À l’image de {centre}','Votre logo et vos couleurs partout, pour toute l’équipe. Modifiez-les ici quand vous voulez.'],
+["Votre QR code de check-in", "Dans votre propre Dive Center, Réglages › Réservations vous donne votre lien de check-in, un QR code et une affiche à imprimer. Il n’est pas accessible en démonstration."],
 ['Prêt, {name} ?','Explorez librement pendant 24 heures. Relancez cette visite quand vous voulez avec le bouton Visite.']]},
 es:{u:['Saltar','Atrás','Siguiente','Empezar a explorar','Recorrido','{n} de {m}','Su recorrido por Scubook'],s:[
 ['¡Bienvenido, {name}!','Esta es la pantalla de inicio de {centre}: el dinero del día, las reservas y lo que necesita atención, de un vistazo. Todo son datos de ejemplo: pruebe lo que quiera.'],
@@ -6084,11 +6096,16 @@ es:{u:['Saltar','Atrás','Siguiente','Empezar a explorar','Recorrido','{n} de {m
 ['Confirmado en un toque','Abra una reserva y toque Confirmación por WhatsApp: el mensaje ya está escrito con el nombre, la actividad, el instructor y la hora.'],
 ['¿Se puede bucear ahí hoy?','Cada punto de buceo recibe una nota sobre 100 según previsiones marinas en directo. Toque una hora para encontrar el mejor momento.'],
 ['Nadie se va sin pagar','Toque Cobrar y elija efectivo, tarjeta o transferencia. Todo está en {cur}, y las tasas marinas quedan aparte.'],
+["Sus precios, sin escribirlos", "Cursos, inmersiones y paquetes. Los precios se rellenan solos en cada reserva, y puede importar su tarifa."],
 ['De dónde vienen sus clientes','Instagram, Google, hoteles, amigos: nuevos clientes e ingresos por fuente, directamente del check-in.'],
 ['Un inventario fiable','Toque más o menos para contar. Cada recuento muestra quién lo revisó y cuándo.'],
+["Cada papel en su carpeta", "Fichas médicas, seguros, papeles del barco: haga una foto o añada un archivo, y reciba un aviso antes de que caduque."],
+["El chat de su equipo", "Mensajes, fotos y archivos solo para su equipo, con avisos en el móvil. Adiós a los grupos personales de WhatsApp."],
+["Su equipo, sus reglas", "Añada instructores y personal con sus idiomas y su forma de pago. Dé a cada rol el acceso que elija."],
 ['La paga es privada','Comisiones y nóminas calculadas con las inmersiones que su equipo hizo de verdad, protegidas con su propia contraseña.'],
 ['Días libres, simples y justos','Los instructores los piden desde el móvil, usted acepta en un toque y el fondo común se ajusta.'],
 ['Al estilo de {centre}','Su logo y sus colores en todas partes, para todo el equipo. Cámbielos aquí cuando quiera.'],
+["Su código QR de check-in", "En su propio Dive Center, Ajustes › Reservas le da su enlace de check-in, un código QR y un cartel para imprimir. No está disponible en la demo."],
 ['¿Listo, {name}?','Explore con libertad durante 24 horas. Vuelva a ver este recorrido cuando quiera con el botón Recorrido.']]},
 de:{u:['Überspringen','Zurück','Weiter','Jetzt entdecken','Tour','{n} von {m}','Ihre Scubook-Tour'],s:[
 ['Willkommen, {name}!','Das ist die Startseite von {centre}: Einnahmen, Buchungen und was Aufmerksamkeit braucht, auf einen Blick. Alles Beispieldaten, probieren Sie alles aus.'],
@@ -6098,11 +6115,16 @@ de:{u:['Überspringen','Zurück','Weiter','Jetzt entdecken','Tour','{n} von {m}'
 ['Bestätigt mit einem Tipp','Öffnen Sie eine Buchung und tippen Sie auf Bestätigung per WhatsApp: Die Nachricht steht schon da, mit Name, Aktivität, Tauchlehrer und Uhrzeit.'],
 ['Kann man heute dort tauchen?','Jeder Tauchplatz bekommt eine Note von 100 aus aktuellen Meeresprognosen. Tippen Sie auf eine Uhrzeit für den besten Moment.'],
 ['Niemand geht, ohne zu zahlen','Tippen Sie auf Kassieren und wählen Sie bar, Karte oder Überweisung. Alles in {cur}, Meeresgebühren bleiben getrennt.'],
+["Ihre Preise, automatisch eingetragen", "Kurse, Fun Dives und Pakete. Preise erscheinen bei jeder Buchung von selbst, und Sie können Ihre Preisliste importieren."],
 ['Woher Ihre Kunden kommen','Instagram, Google, Hotels, Freunde: neue Kunden und Umsatz pro Quelle, direkt aus dem Check-in.'],
 ['Ein Inventar, dem Sie trauen','Tippen Sie auf Plus oder Minus zum Zählen. Jede Zählung zeigt, wer sie wann geprüft hat.'],
+["Jedes Papier in seinem Ordner", "Atteste, Versicherungen, Bootspapiere: Foto machen oder Datei hinzufügen, und vor dem Ablauf erinnert werden."],
+["Ihr Team-Chat", "Nachrichten, Fotos und Dateien nur für Ihr Team, mit Benachrichtigung am Handy. Schluss mit privaten WhatsApp-Gruppen."],
+["Ihr Team, Ihre Regeln", "Fügen Sie Tauchlehrer und Personal mit Sprachen und Bezahlung hinzu. Geben Sie jeder Rolle den Zugriff, den Sie wollen."],
 ['Lohn bleibt privat','Provisionen und Lohn werden aus den wirklich geleisteten Tauchgängen berechnet und mit Ihrem eigenen Passwort geschützt.'],
 ['Urlaub, einfach und fair','Tauchlehrer fragen am Handy an, Sie bestätigen mit einem Tipp, und der Pool passt sich an.'],
 ['Ganz im Stil von {centre}','Ihr Logo und Ihre Farben überall, für das ganze Team. Hier jederzeit änderbar.'],
+["Ihr QR-Code für den Check-in", "In Ihrem eigenen Dive Center finden Sie unter Einstellungen › Buchungen Ihren Check-in-Link, einen QR-Code und ein Plakat zum Drucken. In der Demo ist er nicht verfügbar."],
 ['Bereit, {name}?','Entdecken Sie 24 Stunden lang alles frei. Starten Sie die Tour jederzeit neu mit dem Tour-Knopf.']]},
 it:{u:['Salta','Indietro','Avanti','Inizia a esplorare','Tour','{n} di {m}','Il tuo tour di Scubook'],s:[
 ['Benvenuto, {name}!','Questa è la home di {centre}: incassi del giorno, prenotazioni e ciò che richiede attenzione, a colpo d’occhio. Sono dati di esempio: prova pure tutto.'],
@@ -6112,11 +6134,16 @@ it:{u:['Salta','Indietro','Avanti','Inizia a esplorare','Tour','{n} di {m}','Il 
 ['Confermato con un tocco','Apri una prenotazione e tocca Conferma via WhatsApp: il messaggio è già scritto con nome, attività, istruttore e orario.'],
 ['Si può immergersi lì oggi?','Ogni sito riceve un punteggio su 100 dalle previsioni marine in tempo reale. Tocca un orario per trovare il momento migliore.'],
 ['Nessuno se ne va senza pagare','Tocca Incassa e scegli contanti, carta o bonifico. Tutto è in {cur}, e le tasse marine restano a parte.'],
+["I tuoi prezzi, inseriti da soli", "Corsi, fun dive e pacchetti. I prezzi si compilano da soli su ogni prenotazione, e puoi importare il tuo listino."],
 ['Da dove arrivano i tuoi clienti','Instagram, Google, hotel, amici: nuovi clienti e incassi per fonte, direttamente dal check-in.'],
 ['Un inventario affidabile','Tocca più o meno per contare. Ogni conteggio mostra chi l’ha controllato e quando.'],
+["Ogni documento nella sua cartella", "Certificati medici, assicurazioni, documenti della barca: scatta una foto o aggiungi un file, e ricevi un promemoria prima della scadenza."],
+["La chat del tuo team", "Messaggi, foto e file solo per il tuo team, con notifiche sul telefono. Basta gruppi WhatsApp personali."],
+["Il tuo team, le tue regole", "Aggiungi istruttori e staff con lingue e modalità di paga. Dai a ogni ruolo gli accessi che scegli."],
 ['La paga resta privata','Commissioni e paghe calcolate dalle immersioni fatte davvero dal team, protette dalla tua password.'],
 ['Ferie semplici e giuste','Gli istruttori le chiedono dal telefono, tu accetti con un tocco e il fondo comune si aggiorna.'],
 ['Nello stile di {centre}','Il tuo logo e i tuoi colori ovunque, per tutto il team. Cambiali qui quando vuoi.'],
+["Il tuo QR code di check-in", "Nel tuo Dive Center, Impostazioni › Prenotazioni ti dà il link di check-in, un QR code e un poster da stampare. Non è disponibile nella demo."],
 ['Pronto, {name}?','Esplora liberamente per 24 ore. Riavvia questo tour quando vuoi con il pulsante Tour.']]},
 id:{u:['Lewati','Kembali','Lanjut','Mulai jelajahi','Tur','{n} dari {m}','Tur Scubook Anda'],s:[
 ['Selamat datang, {name}!','Ini beranda {centre}: uang hari ini, booking, dan hal yang perlu perhatian, sekilas. Semua data contoh, jadi silakan coba apa saja.'],
@@ -6126,11 +6153,16 @@ id:{u:['Lewati','Kembali','Lanjut','Mulai jelajahi','Tur','{n} dari {m}','Tur Sc
 ['Terkonfirmasi sekali ketuk','Buka booking dan ketuk Konfirmasi lewat WhatsApp: pesannya sudah tertulis dengan nama, aktivitas, instruktur, dan jam.'],
 ['Bisa menyelam di sana hari ini?','Setiap titik selam mendapat skor 0–100 dari prakiraan laut terkini. Ketuk satu jam untuk menemukan waktu terbaik.'],
 ['Tak ada yang pergi tanpa membayar','Ketuk Terima bayar lalu pilih tunai, kartu, atau transfer. Semua dalam {cur}, dan biaya taman laut tetap terpisah.'],
+["Harga terisi otomatis", "Kursus, fun dive, dan paket. Harga terisi sendiri di setiap booking, dan Anda bisa mengimpor daftar harga."],
 ['Dari mana tamu Anda datang','Instagram, Google, hotel, teman: tamu baru dan pendapatan per sumber, langsung dari check-in.'],
 ['Inventaris yang bisa dipercaya','Ketuk plus atau minus untuk menghitung. Setiap hitungan menunjukkan siapa yang memeriksa dan kapan.'],
+["Setiap dokumen di foldernya", "Surat medis, asuransi, dokumen kapal: ambil foto atau tambahkan file, dan dapatkan pengingat sebelum kedaluwarsa."],
+["Chat tim Anda", "Pesan, foto, dan file khusus tim Anda, dengan notifikasi di ponsel. Tak perlu lagi grup WhatsApp pribadi."],
+["Tim Anda, aturan Anda", "Tambahkan instruktur dan staf beserta bahasa dan cara pembayarannya. Beri setiap peran akses yang Anda pilih."],
 ['Gaji tetap rahasia','Komisi dan gaji dihitung dari penyelaman yang benar-benar dilakukan tim, dikunci dengan kata sandi Anda sendiri.'],
 ['Cuti yang mudah dan adil','Instruktur mengajukan dari ponsel, Anda menyetujui sekali ketuk, dan pool bersama menyesuaikan.'],
 ['Bergaya {centre}','Logo dan warna Anda di mana-mana, untuk seluruh tim. Ubah di sini kapan saja.'],
+["QR code check-in Anda", "Di Dive Center Anda sendiri, Pengaturan › Booking memberi Anda tautan check-in, QR code, dan poster untuk dicetak. Tidak tersedia di demo."],
 ['Siap, {name}?','Jelajahi bebas selama 24 jam. Ulangi tur ini kapan saja dengan tombol Tur.']]},
 nl:{u:['Overslaan','Terug','Volgende','Begin met ontdekken','Rondleiding','{n} van {m}','Uw rondleiding door Scubook'],s:[
 ['Welkom, {name}!','Dit is het startscherm van {centre}: de omzet van vandaag, boekingen en wat aandacht nodig heeft, in één oogopslag. Alles is voorbeelddata, dus probeer gerust alles.'],
@@ -6140,11 +6172,16 @@ nl:{u:['Overslaan','Terug','Volgende','Begin met ontdekken','Rondleiding','{n} v
 ['Bevestigd met één tik','Open een boeking en tik op Bevestiging via WhatsApp: het bericht staat al klaar met naam, activiteit, instructeur en tijd.'],
 ['Kunnen we daar vandaag duiken?','Elke duikstek krijgt een score op 100 uit actuele zeeverwachtingen. Tik op een uur voor het beste moment.'],
 ['Niemand vertrekt zonder te betalen','Tik op Ontvangen en kies contant, kaart of overschrijving. Alles in {cur}, en mariene heffingen blijven apart.'],
+["Je prijzen, vanzelf ingevuld", "Cursussen, fun dives en pakketten. Prijzen vullen zich vanzelf in bij elke boeking, en je kunt je prijslijst importeren."],
 ['Waar je klanten vandaan komen','Instagram, Google, hotels, vrienden: nieuwe klanten en omzet per bron, rechtstreeks uit het inchecken.'],
 ['Een betrouwbare inventaris','Tik op plus of min om te tellen. Elke telling toont wie het controleerde en wanneer.'],
+["Elk document in zijn map", "Medische formulieren, verzekeringen, bootpapieren: maak een foto of voeg een bestand toe, en krijg een herinnering voor het verloopt."],
+["De chat van je team", "Berichten, foto’s en bestanden alleen voor je team, met meldingen op de telefoon. Geen persoonlijke WhatsApp-groepen meer."],
+["Jouw team, jouw regels", "Voeg instructeurs en personeel toe met hun talen en betaling. Geef elke rol de toegang die jij kiest."],
 ['Loon blijft privé','Commissies en loon berekend uit de duiken die je team echt deed, beveiligd met je eigen wachtwoord.'],
 ['Vrije dagen, simpel en eerlijk','Instructeurs vragen aan op hun telefoon, jij accepteert met één tik, en de gedeelde pot past zich aan.'],
 ['Helemaal {centre}','Je logo en kleuren overal, voor het hele team. Pas ze hier aan wanneer je wilt.'],
+["Je QR-code voor inchecken", "In je eigen Dive Center vind je onder Instellingen › Boekingen je check-in-link, een QR-code en een poster om te printen. Niet beschikbaar in de demo."],
 ['Klaar, {name}?','Ontdek alles vrij gedurende 24 uur. Start deze rondleiding opnieuw met de knop Rondleiding.']]},
 th:{u:['ข้าม','ย้อนกลับ','ถัดไป','เริ่มสำรวจ','ทัวร์','{n} จาก {m}','ทัวร์ Scubook ของคุณ'],s:[
 ['ยินดีต้อนรับ {name}!','นี่คือหน้าหลักของ {centre}: รายได้วันนี้ การจอง และเรื่องที่ต้องดูแล ในภาพเดียว ข้อมูลทั้งหมดเป็นตัวอย่าง ลองได้ทุกอย่าง'],
@@ -6154,11 +6191,16 @@ th:{u:['ข้าม','ย้อนกลับ','ถัดไป','เริ่
 ['ยืนยันในแตะเดียว','เปิดการจองแล้วแตะยืนยันทาง WhatsApp ข้อความเขียนไว้แล้ว พร้อมชื่อ กิจกรรม ครูสอน และเวลา'],
 ['วันนี้ดำน้ำที่นั่นได้ไหม','ทุกจุดดำน้ำได้คะแนนเต็ม 100 จากพยากรณ์ทางทะเลแบบสด แตะเวลาเพื่อหาช่วงที่ดีที่สุด'],
 ['ไม่มีใครกลับโดยไม่จ่าย','แตะรับเงิน แล้วเลือกเงินสด บัตร หรือโอน ทุกอย่างเป็น {cur} และค่าธรรมเนียมทางทะเลแยกไว้ต่างหาก'],
+["ราคาเติมให้อัตโนมัติ", "คอร์ส fun dive และแพ็กเกจ ราคาเติมเองในทุกการจอง และนำเข้ารายการราคาได้"],
 ['ลูกค้ามาจากไหน','Instagram, Google, โรงแรม, เพื่อน: ลูกค้าใหม่และรายได้แยกตามแหล่ง จากแบบฟอร์มเช็คอินโดยตรง'],
 ['คลังอุปกรณ์ที่เชื่อถือได้','แตะบวกหรือลบเพื่อนับ ทุกการนับบอกว่าใครตรวจและเมื่อไร'],
+["เอกสารทุกฉบับอยู่ในโฟลเดอร์", "ใบรับรองแพทย์ ประกัน เอกสารเรือ ถ่ายรูปหรือเพิ่มไฟล์ แล้วรับการแจ้งเตือนก่อนหมดอายุ"],
+["แชทของทีมคุณ", "ข้อความ รูป และไฟล์สำหรับทีมคุณเท่านั้น พร้อมแจ้งเตือนบนโทรศัพท์ ไม่ต้องใช้กลุ่ม WhatsApp ส่วนตัวอีก"],
+["ทีมของคุณ กฎของคุณ", "เพิ่มครูสอนและพนักงาน พร้อมภาษาและวิธีจ่ายเงิน กำหนดสิทธิ์ให้แต่ละบทบาทตามที่คุณเลือก"],
 ['ค่าตอบแทนเป็นความลับ','ค่าคอมมิชชันและเงินเดือนคำนวณจากการดำน้ำที่ทีมทำจริง ล็อกด้วยรหัสผ่านของคุณเอง'],
 ['วันหยุดที่ง่ายและยุติธรรม','ครูสอนขอจากโทรศัพท์ คุณอนุมัติในแตะเดียว และกองกลางปรับตามอัตโนมัติ'],
 ['ในสไตล์ของ {centre}','โลโก้และสีของคุณทุกที่ สำหรับทั้งทีม เปลี่ยนได้ที่นี่ทุกเมื่อ'],
+["QR เช็คอินของคุณ", "ใน Dive Center ของคุณเอง เมนู การตั้งค่า › การจอง มีลิงก์เช็คอิน QR และโปสเตอร์ให้พิมพ์ ใช้ไม่ได้ในเดโม"],
 ['พร้อมไหม {name}?','สำรวจได้อิสระตลอด 24 ชั่วโมง เริ่มทัวร์ใหม่ได้ทุกเมื่อด้วยปุ่มทัวร์']]},
 tl:{u:['Laktawan','Bumalik','Susunod','Simulan ang pag-explore','Tour','{n} sa {m}','Ang Scubook tour mo'],s:[
 ['Maligayang pagdating, {name}!','Ito ang home screen ng {centre}: kita ngayong araw, mga booking at kailangang asikasuhin, sa isang tingin. Halimbawang data lahat, kaya subukan mo ang kahit ano.'],
@@ -6168,11 +6210,16 @@ tl:{u:['Laktawan','Bumalik','Susunod','Simulan ang pag-explore','Tour','{n} sa {
 ['Kumpirmado sa isang tap','Buksan ang booking at i-tap ang Kumpirmasyon sa WhatsApp: nakasulat na ang mensahe na may pangalan, activity, instructor at oras.'],
 ['Puwede bang mag-dive doon ngayon?','May iskor mula 100 ang bawat dive site batay sa live na marine forecast. I-tap ang oras para makita ang pinakamagandang oras.'],
 ['Walang aalis nang hindi nagbabayad','I-tap ang Kolektahin at piliin ang cash, card o transfer. Lahat ay nasa {cur}, at hiwalay ang marine fee.'],
+["Kusang napupunan ang presyo", "Mga kurso, fun dive at package. Kusang napupunan ang presyo sa bawat booking, at puwede mong i-import ang listahan mo."],
 ['Saan galing ang mga customer mo','Instagram, Google, hotel, kaibigan: bagong customer at kita bawat source, diretso mula sa check-in.'],
 ['Inventory na maaasahan','I-tap ang plus o minus para magbilang. Ipinapakita ng bawat bilang kung sino ang nag-check at kailan.'],
+["Bawat papel sa sariling folder", "Medical form, insurance, papeles ng bangka: kumuha ng litrato o magdagdag ng file, at makakuha ng paalala bago mag-expire."],
+["Ang chat ng team mo", "Mensahe, litrato at file para lang sa team mo, may notification sa phone. Wala nang personal na WhatsApp group."],
+["Ang team mo, ang patakaran mo", "Magdagdag ng instructor at staff kasama ang wika at paraan ng sahod nila. Bigyan ang bawat role ng access na pipiliin mo."],
 ['Pribado ang sahod','Kinakalkula ang komisyon at sahod mula sa talagang ginawang dive ng team, naka-lock gamit ang sarili mong password.'],
 ['Day off na simple at patas','Humihingi ang instructor mula sa phone, tinatanggap mo sa isang tap, at sumusunod ang shared pool.'],
 ['Estilong {centre}','Ang logo at kulay mo sa lahat ng dako, para sa buong team. Palitan dito anumang oras.'],
+["Ang check-in QR code mo", "Sa sarili mong Dive Center, nasa Settings › Mga booking ang check-in link mo, isang QR code at poster na ipi-print. Hindi ito available sa demo."],
 ['Handa ka na, {name}?','Malayang mag-explore sa loob ng 24 oras. Ulitin ang tour anumang oras gamit ang Tour button.']]},
 pt:{u:['Pular','Voltar','Próximo','Começar a explorar','Tour','{n} de {m}','Seu tour pelo Scubook'],s:[
 ['Bem-vindo, {name}!','Esta é a tela inicial de {centre}: o dinheiro do dia, as reservas e o que precisa de atenção, de relance. Tudo é exemplo, então teste à vontade.'],
@@ -6182,11 +6229,16 @@ pt:{u:['Pular','Voltar','Próximo','Começar a explorar','Tour','{n} de {m}','Se
 ['Confirmado em um toque','Abra uma reserva e toque em Confirmação por WhatsApp: a mensagem já está escrita com nome, atividade, instrutor e horário.'],
 ['Dá para mergulhar lá hoje?','Cada ponto de mergulho ganha uma nota de 0 a 100 pela previsão marinha ao vivo. Toque em um horário para achar o melhor momento.'],
 ['Ninguém sai sem pagar','Toque em Receber e escolha dinheiro, cartão ou transferência. Tudo em {cur}, e as taxas marinhas ficam à parte.'],
+["Seus preços, preenchidos sozinhos", "Cursos, mergulhos e pacotes. Os preços aparecem sozinhos em cada reserva, e você pode importar sua tabela."],
 ['De onde vêm seus clientes','Instagram, Google, hotéis, amigos: novos clientes e receita por origem, direto do check-in.'],
 ['Um inventário confiável','Toque em mais ou menos para contar. Cada contagem mostra quem conferiu e quando.'],
+["Cada papel na sua pasta", "Atestados, seguros, papéis do barco: tire uma foto ou adicione um arquivo, e receba um aviso antes de vencer."],
+["O chat da sua equipe", "Mensagens, fotos e arquivos só para a sua equipe, com notificações no celular. Chega de grupos pessoais de WhatsApp."],
+["Sua equipe, suas regras", "Adicione instrutores e equipe com idiomas e forma de pagamento. Dê a cada função o acesso que você escolher."],
 ['O pagamento fica privado','Comissões e folha calculadas pelos mergulhos que a equipe fez de verdade, protegidas com a sua própria senha.'],
 ['Folgas simples e justas','Os instrutores pedem pelo celular, você aprova em um toque e o fundo comum acompanha.'],
 ['Com a cara de {centre}','Seu logo e suas cores em todo lugar, para toda a equipe. Mude aqui quando quiser.'],
+["Seu QR code de check-in", "No seu próprio Dive Center, Configurações › Reservas traz seu link de check-in, um QR code e um cartaz para imprimir. Não está disponível na demo."],
 ['Pronto, {name}?','Explore à vontade por 24 horas. Refaça este tour quando quiser com o botão Tour.']]}};
 var i=0,tg=null,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var $=function(id){return document.getElementById(id)},box=$('ddT'),spot=$('ddTs'),tap=$('ddTtap'),dim=$('ddTdim'),btn=$('ddTourBtn');
@@ -6211,7 +6263,7 @@ function render(){var t=T[lang()],o=info(),st=t.s[i];
 function show(){var s=STEPS[i];if(location.hash!=='#'+s[0])location.hash='#'+s[0];
   tg=null;render();glide();box.hidden=false;btn.hidden=true;requestAnimationFrame(function(){box.classList.add('on')});
   box.querySelector('.tnext').focus({preventScroll:true});
-  var t0=Date.now(),me=i;(function wait(){if(me!==i||box.hidden)return;var t=find();
+  var t0=Date.now(),me=i,prep=!s[3];(function wait(){if(me!==i||box.hidden)return;if(!prep){prep=!!s[3]();if(!prep&&Date.now()-t0<1600){setTimeout(wait,60);return}prep=true}var t=find();
     if(t){tg=t;t.style.scrollMarginTop=phone()?'92px':'110px';t.style.scrollMarginBottom=phone()?'50vh':'40px';
       var r=t.getBoundingClientRect(),vh=innerHeight,lim=phone()?vh*.5:vh-40;if(r.top<70||r.top>lim||(r.bottom>lim&&r.height<lim-90))t.scrollIntoView({block:phone()?'start':'center',behavior:still?'auto':'smooth'});return}
     if(!s[1]||Date.now()-t0>1600){tg=null;return}setTimeout(wait,60)})();
