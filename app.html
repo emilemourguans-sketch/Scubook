@@ -718,8 +718,8 @@ main{gap:20px;padding-block:28px 56px}
 @keyframes c3r{from{transform:perspective(700px) rotateX(62deg) scale(.84);opacity:.15}to{transform:perspective(700px) rotateX(0) scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.c3.go .grow,.c3.go .v.on,.rings.go{animation:none}}
 @media(max-width:900px){.actgrid{grid-template-columns:1fr;justify-items:center}.alg{width:100%}.bars{width:100%}}
-#demoBar{background:#fff!important;color:var(--ink)!important;border-bottom:1px solid var(--line);font-weight:500!important;font-size:.85rem!important}
-#demoBar a{background:var(--ink)!important;color:#fff!important}
+#demoBar{background:var(--surface,#fff)!important;color:var(--ink)!important;border-bottom:1px solid var(--line);font-weight:500!important;font-size:.85rem!important}
+#demoBar a{background:var(--lime,#FF7A5C)!important;color:var(--on-lime,#0A2540)!important}
 .gpm{display:grid;gap:10px}
 .gpm-h{margin:4px 0 10px!important;font-size:13px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.6);text-align:center}
 .gpm-pp{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:0;border-radius:99px;background:#FFC439;cursor:pointer;transition:filter .2s,transform .15s}
@@ -5659,7 +5659,7 @@ function seedDemo(centre,cur){
   const D={};
   D.config={main:{sites:['Coral Garden','Shark Point','Turtle Reef','Manta Ridge','House Reef','Wall Street'],agents:['Seaview Hotel','Palm Resort','Backpackers Inn','Island Travel Desk'],brand:{},fleet:{boats:[{id:'manta',name:'Manta',seats:12,sites:['Manta Ridge','Coral Garden']},{id:'dolphin',name:'Dolphin',seats:10,sites:['Shark Point','Turtle Reef']}],pools:[{id:'pool1',name:'Training pool',places:8}]}}};
   if(K!==1)D.config.main.currency=cur;
-  const ST=[['s1','Maya Collins','GB,ES,FR','Instructor',0],['s2','Tomás Ribeiro','PT,ES,GB','Instructor',0],['s3','Lena Fischer','DE,GB','Instructor',32],['s4','Kadek Wirawan','ID,GB','Divemaster',0],['s5','Sam Taylor','GB','Divemaster',0]];
+  const ST=[['s1','Maya Collins','GB,ES,FR','Instructor',0],['s2','Tomás Ribeiro','PT,ES,GB','Instructor',0],['s3','Lena Fischer','DE,GB','Instructor',0],['s4','Kadek Wirawan','ID,GB','Divemaster',0],['s5','Sam Taylor','GB','Divemaster',0]];
   D.staff={};ST.forEach(x=>D.staff[x[0]]={nom:x[1],pays:x[2],role:x[3],commission:x[4],actif:true});
   const T=(typeof DEFAULT_TARIFS!=='undefined'?DEFAULT_TARIFS:[]).map(t=>Object.assign({},t,{note:'',prix:cv(t.prix)}));
   D.tarifs={};T.forEach(t=>{D.tarifs[t.id]={categorie:t.categorie,nom:t.nom,prix:t.prix,plongees:t.plongees,note:'',ordre:t.ordre}});
@@ -5728,14 +5728,14 @@ function demoGate(expired){if(window.__bootHide)window.__bootHide();
     let f=document.getElementById('ddLogin');if(f)f.remove();
     f=document.createElement('form');f.id='ddLogin';f.style.cssText='display:grid;gap:10px;margin-top:14px;text-align:left;width:100%;max-width:340px';
     if(expired){f.innerHTML='<a class="btn" href="'+SITE+'#contact" style="text-align:center;text-decoration:none">Contact us</a>';document.querySelector('#gate .gate-card').appendChild(f);return}
-    f.innerHTML=fld('dmNm','Your name','text','name','maxlength="60"')+fld('dmCt','Dive center name','text','organization','maxlength="60"')+fld('dmEm','Email','email','email')+
+    f.innerHTML=(function(){var N=(window.I18N&&I18N.names)||{},c=(window.I18N&&I18N.lang)||'en',o='';for(var k in N)o+='<option value="'+k+'"'+(k===c?' selected':'')+'>'+N[k]+'</option>';return '<label style="display:grid;gap:4px;font-weight:600">Language<select id="dmLang" style="'+INP+';cursor:pointer">'+o+'</select></label>'})()+fld('dmNm','Your name','text','name','maxlength="60"')+fld('dmCt','Dive center name','text','organization','maxlength="60"')+fld('dmEm','Email','email','email')+
       '<label style="display:grid;gap:4px;font-weight:600">Your logo <span style="font-weight:400;opacity:.75">(optional, PNG or JPG)</span><input id="dmLg" type="file" accept="image/*" style="'+INP+'"></label>'+
       '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end"><label style="display:grid;gap:4px;font-weight:600">Header colour<input id="dmNv" type="color" value="#0A2540" style="height:44px;padding:2px;width:100%;border-radius:8px"></label><label style="display:grid;gap:4px;font-weight:600">Button colour<input id="dmAc" type="color" value="#FF7A5C" style="height:44px;padding:2px;width:100%;border-radius:8px"></label><label style="display:grid;gap:4px;font-weight:600">Background colour<input id="dmBg" type="color" value="#F5F5F7" style="height:44px;padding:2px;width:100%;border-radius:8px"></label></div>'+
       '<label style="display:grid;gap:4px;font-weight:600">Currency<select id="dmCu" style="'+INP+'">'+DEMO_CURS.map(c=>'<option value="'+c[0]+'"'+(c[0]===guessCur()?' selected':'')+'>'+c[0]+' · '+c[1]+'</option>').join('')+'</select></label>'+
       '<span style="font-size:.8rem;margin-top:-4px;opacity:.75">Your demo opens with your name, logo and colours.</span>'+
       '<label style="display:flex;gap:8px;align-items:flex-start;font-size:.85rem"><input id="dmOk" type="checkbox" required style="margin-top:3px"><span>I agree to be contacted about this product. No spam.</span></label>'+
       '<button class="btn" type="submit">Start my demo</button><span class="hint" style="font-size:.8rem">The demo lives in this browser for 24 hours.</span>';
-    document.querySelector('#gate .gate-card').appendChild(f);
+    document.querySelector('#gate .gate-card').appendChild(f);(function(){var K='dd-demo-form',sl=document.getElementById('dmLang');try{var v=JSON.parse(sessionStorage.getItem(K)||'null');if(v){['dmNm','dmCt','dmEm'].forEach(function(id){var e=document.getElementById(id);if(e&&v[id])e.value=v[id]});sessionStorage.removeItem(K)}}catch(x){}if(sl)sl.addEventListener('change',function(){var v={};['dmNm','dmCt','dmEm'].forEach(function(id){var e=document.getElementById(id);if(e)v[id]=e.value});try{sessionStorage.setItem(K,JSON.stringify(v))}catch(x){}if(window.I18N)I18N.set(sl.value)})})();
     let dmLogo='';
     const dmBrand=()=>{const nv=document.getElementById('dmNv').value,ac=document.getElementById('dmAc').value,nm=document.getElementById('dmCt').value.trim();
       const b={};if(nm)b.name=nm;if(dmLogo)b.logo=dmLogo;if(nv.toLowerCase()!=='#0a2540')b.navy=nv;if(ac.toLowerCase()!=='#ff7a5c'){b.accent=ac;b.lime=ac}const bg=(document.getElementById('dmBg')||{}).value||'';if(bg&&bg.toLowerCase()!=='#f5f5f7')b.bg=bg;return b};
@@ -6180,7 +6180,7 @@ pt:{u:['Pular','Voltar','Próximo','Começar a explorar','Tour','{n} de {m}','Se
 ['Pronto, {name}?','Explore à vontade por 24 horas. Refaça este tour quando quiser com o botão Tour.']]}};
 var i=0,tg=null,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var $=function(id){return document.getElementById(id)},box=$('ddT'),spot=$('ddTs'),tap=$('ddTtap'),dim=$('ddTdim'),btn=$('ddTourBtn');
-function ovl(){return document.querySelector('.overlay:not([hidden])')}
+function ovl(){return document.querySelector('.overlay:not([hidden]),.lgm-m:not([hidden])')}
 function shut(){var o=ovl();if(!o)return;if(o.id==='modal'&&typeof window.closeModal==='function'){try{window.closeModal();return}catch(e){}}o.hidden=true;document.body.classList.remove('noscroll')}
 function lang(){var l=(document.documentElement.lang||'en').slice(0,2);return T[l]?l:'en'}
 function info(){var d={};try{d=JSON.parse(localStorage.getItem('dd-demo-v1')||'{}')}catch(e){}var ld=d.lead||{},c=(d.data&&d.data.config&&d.data.config.main)||{};
