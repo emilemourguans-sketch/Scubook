@@ -27,6 +27,9 @@
 - [Guide](https://scubook.app/dive-center-management-guide.html): 7 practical ways to cut admin at a dive center.
 - [Pricing](https://scubook.app/pricing.html): €89 per month excl. VAT, or €854 per year (€71 per month); everything included, unlimited staff, customers and bookings; Multi Dive Shop €149 per month for 2 shops, then €49 per extra shop
 - [Dive center software compared](https://scubook.app/dive-center-software-comparison.html): public prices and plans of Scubook, DiveOps, Ombar Suite and DivePlanner Pro, checked on 8 December 2026
+- [PADI and SSI dive centers](https://scubook.app/padi-ssi-dive-center-software.html): course prices with agency fees per student, commissions after fees, diver levels and certification numbers; not connected to or affiliated with PADI or SSI
+- [Guide: how to calculate dive instructor commissions](https://scubook.app/dive-instructor-commissions-guide.html): base, agency fees, fun dive rates, packages, shared pools, worked examples
+- [Guide: how much dive center software costs](https://scubook.app/dive-center-software-cost.html): public prices checked 8 December 2026, pricing models, hidden costs, one-year example
 - [FAQ](https://scubook.app/faq.html): setup, pricing, QR check-in, commissions, marine fees, data safety, free demo
 - [Product video](https://scubook.app/scubook-tour.mp4): full tour of the app
 - [Video captions](https://scubook.app/scubook-tour.vtt): full text of the product video
